@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت منو{% endblock %}
+
+{% block content %}
+  <h1>مدیریت منو</h1>
+
+  <p><a href="/dashboard/menu/new/">➕ افزودن غذای جدید</a></p>
+
+  {% if foods %}
+    <ul style="list-style: none; padding: 0;">
+      {% for f in foods %}
+        <li style="margin:12px 0; padding:12px; border:1px solid #eee; border-radius:12px;">
+          <div style="display:flex; gap:14px; align-items:flex-start;">
+
+            {% if f.image %}
+              <img
+                src="{{ f.image.url }}"
+                width="140"
+                style="border-radius:12px; border:1px solid #ddd; object-fit:cover;"
+                alt="{{ f.name }}"
+              />
+            {% else %}
+              <div style="width:140px; height:100px; border-radius:12px; border:1px dashed #ccc; display:flex; align-items:center; justify-content:center; color:#777;">
+                بدون عکس
+              </div>
+            {% endif %}
+
+            <div style="flex:1;">
+              <div style="font-size:18px;">
+                <b>{{ f.name }}</b>
+                {% if not f.is_available %}
+                  <span style="color:#b00; margin-right:8px;">(غیرفعال)</span>
+                {% endif %}
+              </div>
+
+              {% if f.description %}
+                <div style="margin-top:6px; color:#666;">
+                  {{ f.description }}
+                </div>
+              {% endif %}
+
+              <div style="margin-top:8px;">
+                قیمت: <b>{{ f.price }}</b>
+                {% if f.discount_percent and f.discount_percent > 0 %}
+                  <span style="color:green; margin-right:8px;">تخفیف {{ f.discount_percent }}٪</span>
+                {% endif %}
+              </div>
+
+              <div style="margin-top:10px;">
+                <a href="/dashboard/menu/{{ f.id }}/edit/">ویرایش</a>
+                <span style="margin:0 6px;">|</span>
+                <a href="/dashboard/menu/{{ f.id }}/delete/" onclick="return confirm('مطمئنی حذف شود؟');">حذف</a>
+              </div>
+            </div>
+
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>غذایی ثبت نشده.</p>
+  {% endif %}
+
+{% endblock %}

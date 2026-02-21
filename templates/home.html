@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}خانه{% endblock %}
+
+{% block content %}
+  <h1>سامانه سفارش و تحویل غذا</h1>
+  <p class="muted">رستوران‌های جدید:</p>
+
+  {% if restaurants %}
+    {% for r in restaurants %}
+      <div class="card">
+        <a href="/restaurants/{{ r.id }}/"><b>{{ r.name }}</b></a>
+        <div class="muted">هزینه ارسال: {{ r.delivery_fee }} | شعاع: {{ r.delivery_radius_km }}km</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>هنوز رستورانی ثبت نشده.</p>
+  {% endif %}
+{% endblock %}

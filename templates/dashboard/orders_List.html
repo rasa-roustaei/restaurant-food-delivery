@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}پنل مدیر{% endblock %}
+
+{% block content %}
+  <h1>سفارش‌های رستوران</h1>
+
+  {% if not restaurant %}
+    <p class="err">برای این مدیر هنوز رستورانی ثبت نشده.</p>
+  {% else %}
+    <p>رستوران: <b>{{ restaurant.name }}</b></p>
+
+    {% if orders %}
+      <table>
+        <thead>
+          <tr>
+            <th>شماره</th>
+            <th>کاربر</th>
+            <th>تاریخ</th>
+            <th>وضعیت</th>
+            <th>مبلغ نهایی</th>
+            <th>تغییر وضعیت</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+            <tr>
+              <td>#{{ o.id }}</td>
+              <td>{{ o.user.username }}</td>
+              <td>{{ o.created_at }}</td>
+              <td id="status-{{ o.id }}"><b>{{ o.status }}</b></td>
+              <td>{{ o.final_price }}</td>
+              <td>
+                <select id="sel-{{ o.id }}">
+                  <option value="confirmed">confirmed</option>
+                  <option value="preparing">preparing</option>
+                  <option value="delivering">delivering</option>
+                  <option value="delivered">delivered</option>
+                  <option value="canceled">canceled</option>
+                </select>
+                <button type="button" onclick="updateStatus({{ o.id }})">ثبت</button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>هنوز سفارشی ثبت نشده.</p>
+    {% endif %}
+  {% endif %}
+
+  <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    async function updateStatus(orderId) {
+      const sel = document.getElementById("sel-" + orderId);
+      const status = sel.value;
+
+      const csrf = getCookie("csrftoken");
+      const form = new FormData();
+      form.append("status", status);
+
+      const res = await fetch(`/dashboard/orders/${orderId}/status/`, {
+        method: "POST",
+        headers: {"X-CSRFToken": csrf},
+        body: form
+      });
+
+      const data = await res.json();
+      if (data && data.ok) {
+        document.getElementById("status-" + orderId).innerHTML = "<b>" + data.new_status + "</b>";
+        alert("✅ وضعیت بروزرسانی شد");
+      } else {
+        alert("❌ خطا");
+      }
+    }
+  </script>
+{% endblock %}

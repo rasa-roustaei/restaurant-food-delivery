@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}سفارش #{{ order.id }}{% endblock %}
+
+{% block content %}
+  <h1>سفارش #{{ order.id }}</h1>
+
+  <p>وضعیت: <b>{{ order.status }}</b></p>
+  <p>رستوران: {{ order.restaurant.name }}</p>
+
+  <h3>آیتم‌ها</h3>
+  <ul>
+    {% for item in order.items.all %}
+      <li>{{ item.food.name }} — تعداد: {{ item.quantity }} — جمع: {{ item.line_total }}</li>
+    {% endfor %}
+  </ul>
+
+  <p>جمع: {{ order.total_price }}</p>
+  <p>ارسال: {{ order.delivery_fee }}</p>
+  <h3>نهایی: {{ order.final_price }}</h3>
+
+  <p><a href="/pay/{{ order.id }}/">رفتن به پرداخت</a></p>
+
+  {% if order.status == "pending" %}
+    <form method="post" action="/orders/{{ order.id }}/cancel/">
+      {% csrf_token %}
+      <button type="submit">لغو سفارش</button>
+    </form>
+  {% endif %}
+
+  <hr style="margin:18px 0;">
+  <h3>گزارش مشکل سفارش</h3>
+  <form method="post" action="/orders/{{ order.id }}/issue/">
+    {% csrf_token %}
+    <input name="title" placeholder="عنوان مشکل" required>
+    <br><br>
+    <textarea name="description" placeholder="توضیحات" rows="4" required></textarea>
+    <br><br>
+    <button type="submit">ثبت گزارش</button>
+  </form>
+{% endblock %}

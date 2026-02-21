@@ -1,0 +1,123 @@
+# Restaurant Food Delivery Platform
+
+A full-stack food ordering platform built with **Django + Django REST Framework** (backend) and **React** (frontend).
+
+The project includes:
+- customer-facing restaurant and menu browsing
+- shopping cart and checkout flow
+- order tracking and cancellation
+- restaurant manager dashboard for menu and order status updates
+- token-based authentication
+- reviews, support tickets, and notifications
+
+## Tech Stack
+
+### Backend
+- Python
+- Django
+- Django REST Framework
+- SQLite (default)
+- Token authentication (`rest_framework.authtoken`)
+- CORS support (`django-cors-headers`)
+
+### Frontend
+- React 18
+- React Router
+- Axios
+- React Query
+- Zustand
+- Tailwind CSS
+
+## Project Structure
+
+```text
+.
+├── core/                 # Django project settings and root URLs
+├── accounts/             # User profile and auth API (register/logout)
+├── restaurants/          # Restaurant model, pages, and API
+├── menu/                 # Categories, foods, pricing/discounts
+├── orders/               # Cart/order logic + manager order endpoints
+├── payment_app/          # Checkout transactions
+├── review_app/           # Food reviews
+├── support_app/          # Tickets, ticket messages, notifications
+├── templates/            # Django template-based pages
+├── static/               # Static assets
+├── media/                # Uploaded media (food images)
+└── react-frontend/       # React client app
+```
+
+## Roles
+
+- `customer`: can browse, order, review, and open support tickets
+- `restaurant_manager`: can manage restaurant orders and food items
+- `admin`: full admin-level access (through Django admin and role assignment)
+
+## Main API Routes
+
+Base URL: `http://127.0.0.1:8000/api/`
+
+- `POST /auth/register/`
+- `POST /auth/token/`
+- `POST /auth/logout/`
+- `GET/POST /restaurants/`
+- `GET/POST /foods/`
+- `GET/POST /orders/`
+- `POST /orders/{id}/cancel/`
+- `GET /restaurant/orders/`
+- `POST /restaurant/orders/{id}/change_status/`
+- `POST /payments/checkout/`
+- `GET/POST /reviews/`
+- `GET/POST /tickets/`
+- `GET/POST /notifications/`
+
+## Local Setup
+
+## 1) Backend (Django)
+
+From project root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install django djangorestframework django-cors-headers pillow requests
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Backend runs at: `http://127.0.0.1:8000`
+
+## 2) Frontend (React)
+
+In a new terminal:
+
+```bash
+cd react-frontend
+npm install
+npm start
+```
+
+Frontend runs at: `http://localhost:3000`
+
+The frontend API base defaults to:
+- `http://127.0.0.1:8000/api`
+
+Optional override:
+
+```bash
+export REACT_APP_API_BASE=http://127.0.0.1:8000/api
+```
+
+## Django Template Pages
+
+The backend also serves template-based pages (in parallel with the React app), including:
+- home and restaurant list/detail
+- cart and checkout
+- customer orders
+- manager dashboard pages
+
+## Notes
+
+- Default database is SQLite (`db.sqlite3`).
+- Media uploads are served in development via `MEDIA_URL`/`MEDIA_ROOT`.
+- CORS is currently open in development (`CORS_ALLOW_ALL_ORIGINS = True`).

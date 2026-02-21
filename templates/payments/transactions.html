@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}تراکنش‌ها{% endblock %}
+
+{% block content %}
+  <h1>تراکنش‌های من</h1>
+
+  {% if txs %}
+    <ul>
+      {% for t in txs %}
+        <li style="margin:10px 0;">
+          سفارش #{{ t.order.id }} — مبلغ: {{ t.amount }} — وضعیت: <b>{{ t.status }}</b>
+          {% if t.ref_id %} — کد: {{ t.ref_id }}{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>تراکنشی وجود ندارد.</p>
+  {% endif %}
+{% endblock %}

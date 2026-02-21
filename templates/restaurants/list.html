@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}رستوران‌ها{% endblock %}
+
+{% block content %}
+  <div class="row" style="align-items:flex-end; margin-bottom:12px;">
+    <div>
+      <div class="pill">🍽️ کشف رستوران</div>
+      <h1 style="margin-top:10px;">رستوران‌ها</h1>
+      <p style="margin:0;">رستوران موردنظرت رو جستجو کن و منو رو ببین.</p>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="card" style="margin-top:14px;">
+    <form method="get">
+      <div class="grid" style="align-items:end;">
+        <div class="col-6">
+          <label>جستجو</label>
+          <input class="input" name="q" value="{{ q }}" placeholder="مثلاً: پیتزا، برگر، کباب..." />
+        </div>
+
+        <div class="col-4">
+          <label>مرتب‌سازی</label>
+          <select name="sort">
+            <option value="">پیش‌فرض</option>
+            <option value="new">جدیدترین</option>
+            <option value="cheap">کمترین هزینه ارسال</option>
+          </select>
+        </div>
+
+        <div class="col-2" style="display:flex; gap:10px; align-items:end;">
+          <button class="btn primary" type="submit" style="width:100%;">🔎 جستجو</button>
+        </div>
+      </div>
+
+      {% if q %}
+        <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="badge">نتیجه برای: <b style="color:var(--text);">{{ q }}</b></span>
+          <a class="btn ghost" href="/restaurants/">ریست</a>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Restaurants Grid -->
+  <div class="grid" style="margin-top:14px;">
+    {% if restaurants %}
+      {% for r in restaurants %}
+        <div class="col-4">
+          <a href="/restaurants/{{ r.id }}/">
+            <div class="card" style="height:100%; transition:.2s ease;">
+              <div class="row" style="align-items:flex-start;">
+                <div>
+                  <div style="font-size:18px; font-weight:900; color:var(--text);">{{ r.name }}</div>
+                  {% if r.description %}
+                    <div class="muted" style="margin-top:6px; font-size:13px;">{{ r.description|truncatechars:80 }}</div>
+                  {% endif %}
+                </div>
+                <span class="badge">⭐ {{ r.avg_rating|default:"-" }}</span>
+              </div>
+
+              <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <span class="pill">🚚 ارسال: {{ r.delivery_fee }}</span>
+                <span class="pill">📍 شعاع: {{ r.delivery_radius_km }}km</span>
+              </div>
+
+              <div style="margin-top:14px;">
+                <span class="btn success" style="width:100%;">مشاهده منو</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <div class="card">
+          <h2 style="margin:0;">چیزی پیدا نشد</h2>
+          <p>عبارت جستجو را تغییر بده یا ریست کن.</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

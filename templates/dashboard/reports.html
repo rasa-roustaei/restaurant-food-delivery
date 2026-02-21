@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}گزارش فروش{% endblock %}
+
+{% block content %}
+  <div class="row" style="align-items:flex-end; margin-bottom:12px;">
+    <div>
+      <div class="pill">📊 داشبورد</div>
+      <h1 style="margin-top:10px;">گزارش فروش مدیر</h1>
+      {% if restaurant %}
+        <p style="margin:0;">رستوران: <b style="color:var(--text);">{{ restaurant.name }}</b></p>
+      {% endif %}
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn ghost" href="/dashboard/orders/">پنل سفارش‌ها</a>
+      <a class="btn ghost" href="/dashboard/menu/">مدیریت منو</a>
+    </div>
+  </div>
+
+  {% if not restaurant %}
+    <div class="card">
+      <h2 style="margin-top:0;">رستوران پیدا نشد</h2>
+      <p>برای این مدیر هنوز رستورانی ثبت نشده.</p>
+      <a class="btn primary" href="/admin/">رفتن به Admin</a>
+    </div>
+  {% else %}
+
+    <!-- ✅ Stats -->
+    <div class="grid" style="margin-top:14px;">
+      <div class="col-4">
+        <div class="card" style="position:relative; overflow:hidden;">
+          <div class="pill">📦 سفارش‌ها</div>
+          <div style="font-size:38px; font-weight:900; margin-top:10px;">{{ total_orders }}</div>
+          <div class="muted">تعداد کل سفارش‌ها</div>
+          <div style="position:absolute; left:-30px; bottom:-50px; width:140px; height:140px; border-radius:40px;
+                      background: rgba(124,58,237,.18); transform: rotate(18deg);"></div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="card" style="position:relative; overflow:hidden;">
+          <div class="pill">🗓️ امروز</div>
+          <div style="font-size:38px; font-weight:900; margin-top:10px;">{{ today_orders }}</div>
+          <div class="muted">سفارش‌های امروز</div>
+          <div style="position:absolute; left:-30px; bottom:-50px; width:140px; height:140px; border-radius:40px;
+                      background: rgba(34,197,94,.16); transform: rotate(18deg);"></div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="card" style="position:relative; overflow:hidden;">
+          <div class="pill">💰 درآمد</div>
+          <div style="font-size:38px; font-weight:900; margin-top:10px;">{{ total_revenue }}</div>
+          <div class="muted">درآمد کل (delivered)</div>
+          <div style="position:absolute; left:-30px; bottom:-50px; width:140px; height:140px; border-radius:40px;
+                      background: rgba(245,158,11,.16); transform: rotate(18deg);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px;">
+      <!-- ✅ Top foods -->
+      <div class="col-6">
+        <div class="card">
+          <div class="row">
+            <h2 style="margin:0;">پرفروش‌ترین غذاها</h2>
+            <span class="badge">Top 5</span>
+          </div>
+
+          {% if top_items %}
+            <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+              {% for it in top_items %}
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px;
+                            border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02);">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="badge success">🔥</div>
+                    <div>
+                      <div style="font-weight:800; color:var(--text);">{{ it.food__name }}</div>
+                      <div class="muted" style="font-size:12px;">مجموع فروش</div>
+                    </div>
+                  </div>
+                  <div style="font-size:18px; font-weight:900;">{{ it.total_qty }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p style="margin-top:12px;">هنوز داده‌ای برای پرفروش‌ترین‌ها وجود ندارد (سفارش <b>delivered</b> لازم است).</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ✅ Recent orders -->
+      <div class="col-6">
+        <div class="card">
+          <div class="row">
+            <h2 style="margin:0;">آخرین سفارش‌ها</h2>
+            <span class="badge">10 مورد</span>
+          </div>
+
+          {% if recent_orders %}
+            <div style="margin-top:12px; overflow:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>شماره</th>
+                    <th>کاربر</th>
+                    <th>تاریخ</th>
+                    <th>وضعیت</th>
+                    <th>مبلغ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for o in recent_orders %}
+                    <tr>
+                      <td>#{{ o.id }}</td>
+                      <td>{{ o.user.username }}</td>
+                      <td>{{ o.created_at }}</td>
+                      <td>
+                        {% if o.status == "delivered" %}
+                          <span class="badge success">delivered</span>
+                        {% elif o.status == "preparing" or o.status == "confirmed" %}
+                          <span class="badge warn">{{ o.status }}</span>
+                        {% elif o.status == "canceled" %}
+                          <span class="badge danger">canceled</span>
+                        {% else %}
+                          <span class="badge">{{ o.status }}</span>
+                        {% endif %}
+                      </td>
+                      <td style="font-weight:800; color:var(--text);">{{ o.final_price }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p style="margin-top:12px;">هنوز سفارشی وجود ندارد.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <a class="btn primary" href="/dashboard/orders/">رفتن به مدیریت سفارش‌ها</a>
+    </div>
+
+  {% endif %}
+{% endblock %}

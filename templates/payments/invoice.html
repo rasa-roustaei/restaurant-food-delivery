@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}فاکتور{% endblock %}
+
+{% block content %}
+  <h1>فاکتور سفارش #{{ order.id }}</h1>
+
+  <p>رستوران: {{ order.restaurant.name }}</p>
+  <p>وضعیت سفارش: {{ order.status }}</p>
+
+  <h3>آیتم‌ها</h3>
+  <ul>
+    {% for item in order.items.all %}
+      <li>{{ item.food.name }} — تعداد: {{ item.quantity }} — جمع: {{ item.line_total }}</li>
+    {% endfor %}
+  </ul>
+
+  <p>جمع: {{ order.total_price }}</p>
+  <p>ارسال: {{ order.delivery_fee }}</p>
+  <h2>نهایی: {{ order.final_price }}</h2>
+
+  <hr>
+
+  {% if tx %}
+    <p>وضعیت پرداخت: <b>{{ tx.status }}</b></p>
+    {% if tx.status == "success" %}
+      <p>کد پیگیری: {{ tx.ref_id }}</p>
+      <p>زمان پرداخت: {{ tx.paid_at }}</p>
+    {% endif %}
+  {% else %}
+    <p>تراکنشی ثبت نشده.</p>
+  {% endif %}
+
+  <p><a href="/profile/transactions/">مشاهده تراکنش‌ها</a></p>
+{% endblock %}

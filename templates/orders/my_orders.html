@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}سفارش‌های من{% endblock %}
+
+{% block content %}
+  <h1>سفارش‌های من</h1>
+
+  {% if orders %}
+    <ul>
+      {% for o in orders %}
+        <li style="margin:10px 0;">
+          <a href="/orders/{{ o.id }}/">سفارش #{{ o.id }}</a>
+          — وضعیت: <b>{{ o.status }}</b>
+          — مبلغ: {{ o.final_price }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>هنوز سفارشی ثبت نکرده‌ای.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load rating_tags %}
+
+{% block title %}{{ restaurant.name }}{% endblock %}
+
+{% block content %}
+  <div class="row" style="align-items:flex-end;">
+    <div>
+      <div class="pill">🏪 رستوران</div>
+      <h1 style="margin-top:10px;">{{ restaurant.name }}</h1>
+      {% if restaurant.description %}
+        <p style="margin:0;">{{ restaurant.description }}</p>
+      {% endif %}
+      <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+        <span class="pill">🚚 هزینه ارسال: {{ restaurant.delivery_fee }}</span>
+        <span class="pill">📍 شعاع: {{ restaurant.delivery_radius_km }}km</span>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn ghost" href="/restaurants/">بازگشت</a>
+      <a class="btn primary" href="/cart/">سبد خرید</a>
+    </div>
+  </div>
+
+  <h2>منو</h2>
+
+  <div class="grid">
+    {% if foods %}
+      {% for f in foods %}
+        <div class="col-6">
+          <div class="card" style="display:flex; gap:14px; align-items:flex-start;">
+            {% if f.image %}
+              <a href="/foods/{{ f.id }}/" class="media" style="width:220px; flex:0 0 auto;">
+                <img src="{{ f.image.url }}" alt="{{ f.name }}">
+              </a>
+            {% endif %}
+
+            <div style="flex:1;">
+              <div class="row" style="align-items:flex-start;">
+                <a href="/foods/{{ f.id }}/" style="font-weight:900; font-size:18px;">{{ f.name }}</a>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  {% if f.avg_rating %}
+                    <span class="badge">⭐ {{ f.avg_rating|stars }}</span>
+                  {% endif %}
+                  {% if f.avg_rating and f.avg_rating >= 4 %}
+                    <span class="badge success">🔥 پیشنهادی</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if f.description %}
+                <div class="muted" style="margin-top:8px;">{{ f.description|truncatechars:120 }}</div>
+              {% endif %}
+
+              <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+                <span class="pill">💳 قیمت: <b style="color:var(--text);">{{ f.price }}</b></span>
+                {% if f.discount_percent and f.discount_percent > 0 %}
+                  <span class="badge warn">تخفیف {{ f.discount_percent }}٪</span>
+                {% endif %}
+                {% if not f.is_available %}
+                  <span class="badge danger">ناموجود</span>
+                {% endif %}
+              </div>
+
+              <div style="margin-top:12px;">
+                <a class="btn success" href="/foods/{{ f.id }}/">مشاهده و سفارش</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <div class="card">
+          <p>برای این رستوران هنوز غذایی ثبت نشده.</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

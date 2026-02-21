@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}تسویه حساب{% endblock %}
+
+{% block content %}
+  <h1>تسویه حساب</h1>
+
+  {% if error %}
+    <p class="err">{{ error }}</p>
+    <p><a href="/cart/">بازگشت به سبد</a></p>
+  {% else %}
+    <ul>
+      {% for it in items %}
+        <li>{{ it.food.name }} — تعداد: {{ it.qty }} — جمع: {{ it.line_total }}</li>
+      {% endfor %}
+    </ul>
+
+    <p>جمع آیتم‌ها: {{ total }}</p>
+    <p>هزینه ارسال: {{ delivery_fee }}</p>
+    <h3>مبلغ نهایی: {{ final_price }}</h3>
+
+    <form method="post" action="/orders/create/">
+      {% csrf_token %}
+      <button type="submit">ثبت سفارش</button>
+    </form>
+  {% endif %}
+{% endblock %}

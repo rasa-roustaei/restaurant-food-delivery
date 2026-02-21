@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}پرداخت سفارش{% endblock %}
+
+{% block content %}
+  <h1>پرداخت سفارش #{{ order.id }}</h1>
+
+  <p>مبلغ نهایی: <b>{{ order.final_price }}</b></p>
+  <p>وضعیت تراکنش: <b>{{ tx.status }}</b></p>
+
+  <div style="margin-top:16px;">
+    <a href="/pay/{{ order.id }}/success/"><button>✅ پرداخت موفق (Mock)</button></a>
+    <a href="/pay/{{ order.id }}/failed/"><button>❌ پرداخت ناموفق</button></a>
+  </div>
+
+  <p style="margin-top:16px;">
+    <a href="/orders/{{ order.id }}/">بازگشت به سفارش</a>
+  </p>
+{% endblock %}
